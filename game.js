@@ -3322,16 +3322,19 @@
     $("btn-auth-signup").addEventListener("click", handleAuthSignup);
     $("btn-auth-logout").addEventListener("click", handleAuthLogout);
 
-    // Chat toggle & submit
+    // Chat toggle & submit (desktop top bar + mobile FAB bottom sheet)
     const toggleChat = () => {
       SoundFX.click();
       const pane = $("chat-pane");
       const btn = $("btn-chat-toggle");
+      const fab = $("btn-mobile-chat-fab");
       const isHidden = pane.classList.toggle("hidden");
-      btn.classList.toggle("active", !isHidden);
+      if (btn) btn.classList.toggle("active", !isHidden);
+      if (fab) fab.textContent = isHidden ? "💬 채팅/메모" : "✕ 메모 닫기";
     };
     $("btn-chat-toggle").addEventListener("click", toggleChat);
     $("btn-chat-close").addEventListener("click", toggleChat);
+    if ($("btn-mobile-chat-fab")) $("btn-mobile-chat-fab").addEventListener("click", toggleChat);
     $("chat-form").addEventListener("submit", handleChatSubmit);
 
     // Lobby actions
@@ -3460,6 +3463,13 @@
     $("firebase-status-hint").textContent = fbResult.reason;
 
     bindEvents();
+    // 모바일(<=768px)에서는 채팅창을 기본 숨김 상태로 시작
+    if (typeof global.innerWidth === "number" && global.innerWidth <= 768) {
+      const pane = $("chat-pane");
+      const btn = $("btn-chat-toggle");
+      if (pane) pane.classList.add("hidden");
+      if (btn) btn.classList.remove("active");
+    }
     initAuthSync();
     renderChatMessages(appState.localChatMessages);
     renderLobby();

@@ -1700,3 +1700,563 @@ html, body {
 .hint-text.hidden {
   display: none;
 }
+
+/* =========================================================
+   Mobile Responsive Layout (<= 768px ONLY — PC untouched)
+   ========================================================= */
+.mobile-chat-fab {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  html, body {
+    overflow: hidden;
+    height: 100dvh;
+  }
+
+  .excel-app {
+    height: 100dvh;
+  }
+
+  /* 4. Prevent iOS/mobile auto-zoom on focus (font-size >= 16px) */
+  input,
+  select,
+  textarea,
+  .excel-input,
+  .excel-select,
+  .rib-select,
+  .auth-input,
+  .chat-input {
+    font-size: 16px !important;
+    min-height: 40px;
+  }
+
+  /* 1. Titlebar, Ribbon & Formula Bar optimization */
+  .excel-titlebar {
+    height: auto;
+    min-height: 38px;
+    padding: 4px 8px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .titlebar-center,
+  .win-controls,
+  .doc-subtitle,
+  .quick-access {
+    display: none;
+  }
+
+  .doc-title {
+    font-size: 12px;
+    max-width: 48vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .titlebar-right {
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .user-badge {
+    max-width: 110px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .title-toggle-btn {
+    padding: 4px 7px;
+    font-size: 11px;
+    min-height: 30px;
+  }
+
+  .excel-ribbon-tabs {
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .excel-ribbon-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ribbon-tab {
+    flex-shrink: 0;
+    padding: 5px 9px;
+  }
+
+  .excel-ribbon-bar {
+    flex-wrap: wrap;
+    padding: 6px 8px;
+    gap: 6px;
+    overflow-x: visible;
+  }
+
+  .ribbon-divider,
+  .ribbon-group-label {
+    display: none;
+  }
+
+  .ribbon-group {
+    width: 100%;
+  }
+
+  .ribbon-group-controls {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .rib-btn,
+  .rib-btn-sm {
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+
+  .rib-col {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex: 1;
+    gap: 6px;
+  }
+
+  .rib-col > button {
+    flex: 1 1 46%;
+  }
+
+  .rib-select {
+    flex: 1 1 46%;
+    min-width: 0;
+  }
+
+  .ribbon-group-flex {
+    margin-left: 0;
+  }
+
+  .ribbon-summary-cells {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    gap: 10px;
+    padding: 6px 8px;
+  }
+
+  .summary-mini {
+    flex-shrink: 0;
+    align-items: flex-start;
+    min-width: auto;
+    padding-right: 8px;
+    border-right: 1px solid #ececec;
+  }
+
+  .summary-mini:last-child {
+    border-right: none;
+  }
+
+  /* Formula bar (fx) */
+  .excel-formula-bar {
+    height: auto;
+    min-height: 32px;
+    flex-wrap: nowrap;
+  }
+
+  .name-box {
+    width: 44px;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  .formula-icons {
+    padding: 0 6px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .formula-icons .fx-btn {
+    display: none;
+  }
+
+  .formula-input {
+    font-size: 11.5px;
+    padding: 5px 6px;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .formula-round-badge {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+
+  /* Hide desktop column/row spreadsheet headers on mobile */
+  .col-header-row,
+  .row-hdr {
+    display: none !important;
+  }
+
+  .sheet-body-wrap {
+    overflow-x: hidden;
+    padding-bottom: 64px;
+  }
+
+  .sheet-view {
+    min-width: 0 !important;
+    width: 100%;
+  }
+
+  /* 1B. Lobby Table -> clean vertical 1-col / 2-col cards */
+  .lobby-grid,
+  .lobby-grid tbody,
+  .lobby-grid tr,
+  .lobby-grid td {
+    display: block;
+    width: 100%;
+  }
+
+  .lobby-grid tr {
+    border-bottom: 1px solid var(--excel-border);
+    padding: 6px 8px;
+    background: #ffffff;
+  }
+
+  .lobby-grid td {
+    border: none;
+    padding: 4px 2px !important;
+  }
+
+  .lobby-grid .cell-header {
+    padding: 6px 8px !important;
+    margin-top: 4px;
+    border-radius: 2px;
+  }
+
+  .lobby-grid .cell-label {
+    background: transparent;
+    color: var(--excel-green-dark);
+    font-size: 12px;
+    padding-bottom: 2px !important;
+  }
+
+  .auth-inline-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .auth-input {
+    width: 100%;
+  }
+
+  .room-options-wrap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .opt-sep {
+    display: none;
+  }
+
+  .cell-action-inline {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .cell-action-inline .excel-btn {
+    flex: 1 1 auto;
+    min-height: 42px;
+  }
+
+  .hint-text {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  /* 2. Game Screen (Blackjack & Video Poker) -> Mobile Card Layout */
+  .game-grid,
+  .game-grid tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .game-grid thead {
+    display: none;
+  }
+
+  .game-grid tr.dealer-row,
+  .game-grid tr.player-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 8px;
+    margin: 6px 8px;
+    padding: 8px 10px;
+    border: 1px solid #cfdad3;
+    border-radius: 4px;
+    background: #ffffff;
+  }
+
+  .game-grid tr.dealer-row td,
+  .game-grid tr.player-row td {
+    display: block;
+    border: none;
+    padding: 2px 0 !important;
+    text-align: left;
+  }
+
+  .game-grid tr.dealer-row .cell-player-name,
+  .game-grid tr.player-row .cell-player-name {
+    grid-column: 1 / 2;
+    font-size: 13px;
+  }
+
+  .game-grid tr.dealer-row .cell-cards,
+  .game-grid tr.player-row .cell-cards {
+    grid-column: 1 / -1;
+    min-height: 46px;
+    padding: 4px 0 !important;
+  }
+
+  .game-grid tr.player-row .cell-status,
+  .game-grid tr.dealer-row .cell-status {
+    text-align: left;
+    padding: 2px 6px !important;
+    border-radius: 2px;
+  }
+
+  .game-grid tr.action-row,
+  .game-grid tr.action-row td {
+    display: block;
+    width: 100%;
+    border: none;
+  }
+
+  .game-grid tr.action-row {
+    margin: 6px 8px;
+    padding: 8px;
+    border: 1px solid var(--excel-green);
+    border-radius: 4px;
+    background: #f4faf6;
+  }
+
+  .game-grid tr.action-row .cell-actions {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 0 0 !important;
+  }
+
+  /* Thumb-friendly >= 44px action buttons */
+  .excel-btn,
+  #btn-bj-hit,
+  #btn-bj-stand,
+  #btn-bj-double,
+  #btn-bj-doubt,
+  #btn-bj-pass,
+  #btn-vp-draw,
+  #btn-vp-declare,
+  #btn-vp-doubt,
+  #btn-vp-pass {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 13.5px;
+  }
+
+  #btn-bj-hit,
+  #btn-bj-stand,
+  #btn-bj-double {
+    flex: 1 1 30%;
+  }
+
+  .vp-step-controls {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .vp-step-controls .excel-btn,
+  .vp-step-controls .excel-select {
+    width: 100%;
+  }
+
+  .action-tip {
+    margin-left: 0;
+    width: 100%;
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  /* Doubt Banner stacked for thumb reach */
+  .doubt-banner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .doubt-controls {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .timer-cell {
+    width: 100%;
+  }
+
+  .timer-bar-track {
+    flex: 1;
+    height: 12px;
+  }
+
+  #btn-bj-doubt,
+  #btn-bj-pass,
+  #btn-vp-doubt,
+  #btn-vp-pass {
+    flex: 1 1 46%;
+  }
+
+  /* Video Poker 9/6 Paytable -> 2 columns on mobile */
+  .paytable-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+  }
+
+  .pt-item {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+
+  .card-chip {
+    min-width: 46px;
+    height: 48px;
+    font-size: 14.5px;
+  }
+
+  /* Log rows inside game-grid */
+  .game-grid tr:not(.dealer-row):not(.player-row):not(.action-row),
+  .game-grid tr:not(.dealer-row):not(.player-row):not(.action-row) td {
+    display: block;
+    width: 100%;
+    border: none;
+  }
+
+  .log-list {
+    max-height: 130px;
+  }
+
+  /* 3. Mobile Chat Bottom Sheet Drawer & Floating Toggle Button */
+  .chat-pane {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 62dvh;
+    z-index: 950;
+    border-left: none;
+    border-top: 2px solid var(--excel-green);
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.28);
+  }
+
+  .chat-pane-header {
+    height: 42px;
+    padding: 0 12px;
+  }
+
+  .chat-close-btn {
+    font-size: 18px;
+    padding: 4px 8px;
+  }
+
+  .chat-input-bar {
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .chat-input-bar .excel-btn {
+    min-height: 40px;
+    padding: 6px 14px;
+  }
+
+  .mobile-chat-fab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    position: fixed;
+    right: 12px;
+    bottom: 58px;
+    z-index: 900;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 22px;
+    border: 1px solid var(--excel-green-dark);
+    background: var(--excel-green);
+    color: #ffffff;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+  }
+
+  .mobile-chat-fab:active {
+    transform: scale(0.96);
+  }
+
+  /* Bottom Sheet Tabs & Status Bar */
+  .sheet-tabs-bar {
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .sheet-tab {
+    flex-shrink: 0;
+    padding: 5px 12px;
+  }
+
+  .excel-statusbar .status-right {
+    display: none;
+  }
+
+  /* Summary Modal Mobile Fit */
+  .summary-modal-window {
+    width: 96vw;
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+
+  .summary-table td,
+  .summary-table th {
+    padding: 5px 4px;
+    font-size: 11.5px;
+  }
+
+  .summary-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rematch-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rematch-controls .excel-select,
+  .rematch-controls .excel-btn,
+  #btn-summary-lobby {
+    width: 100%;
+    min-height: 42px;
+  }
+}
