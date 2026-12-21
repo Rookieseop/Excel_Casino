@@ -504,6 +504,13 @@
     if (viewEl) viewEl.classList.add("active");
     if (sheetName === "blackjack") $("select-game-mode").value = "blackjack";
     if (sheetName === "videopoker") $("select-game-mode").value = "videopoker";
+
+    const appEl = $("excel-app");
+    if (appEl) {
+      const inGame = sheetName === "blackjack" || sheetName === "videopoker";
+      appEl.classList.toggle("mobile-in-game", inGame);
+      if (!inGame) appEl.classList.remove("mobile-menu-open");
+    }
     updateHeaderAndRibbon();
   }
 
@@ -818,6 +825,7 @@
     appState.roomCode = null;
     appState.isHost = false;
     appState.room = null;
+    if ($("summary-modal")) $("summary-modal").classList.add("hidden");
     renderChatMessages(appState.localChatMessages);
     switchSheet("lobby");
     renderLobby();
@@ -846,6 +854,7 @@
             name: AI_NAMES[i],
             isAI: true,
             chips: 1000,
+            debt: 0,
             connected: true
           };
         }
@@ -860,6 +869,21 @@
       ? Number($("select-lobby-rounds").value)
       : Number(appState.room.totalRounds ?? 5);
     const activeSeats = Object.keys(seats).map(Number);
+    const initialStats = createInitialSessionStats(activeSeats);
+
+    // 네트워크 지연 시 startNewRound가 구 appState.room.seats로 AI 좌석을 덮어쓰는 레이스 컨디션 방지
+    const updatedRoom = Object.assign(structuredCloneSafe(appState.room), {
+      status: "playing",
+      gameMode,
+      baseBet,
+      totalRounds,
+      currentRound: 0,
+      roundSummary: null,
+      sessionStats: initialStats,
+      fillWithAI: fillAI,
+      seats
+    });
+    appState.room = updatedRoom;
 
     await global.FirebaseSync.updateRoom(appState.roomCode, {
       status: "playing",
@@ -868,12 +892,12 @@
       totalRounds,
       currentRound: 0,
       roundSummary: null,
-      sessionStats: createInitialSessionStats(activeSeats),
+      sessionStats: initialStats,
       fillWithAI: fillAI,
       seats
     });
-    // 방장이 첫 라운드 자동 시작
-    scheduleTask(() => startNewRound(), 250);
+    // 방장이 즉시 첫 라운드 시작 (250ms 타임아웃 레이스 제거)
+    await startNewRound();
   }
 
   function copyInvite(type) {
@@ -2094,6 +2118,14 @@
       if (fillEl) fillEl.style.width = pct + "%";
       if (txtEl) txtEl.textContent = secText;
 
+      // 하단 고정 [의심!] 버튼에 남은 시간 실시간 표시: [의심! (5.4s)]
+      const btnDoubt = $(`btn-${prefix}-doubt`);
+      const myVote = d.votes && d.votes[appState.mySeat];
+      const isTargetMe = d.targetSeat === appState.mySeat;
+      if (btnDoubt && !isTargetMe && !myVote) {
+        btnDoubt.textContent = `🚨 [의심! (${secText})]`;
+      }
+
       const ceilSec = Math.ceil(remaining / 1000);
       if (ceilSec <= 3 && ceilSec > 0 && ceilSec !== lastDoubtTickSec) {
         lastDoubtTickSec = ceilSec;
@@ -2899,6 +2931,27 @@
       checkinBtn.disabled = !canCheckInContext || checkedInToday;
       checkinBtn.textContent = checkedInToday ? "💳 법인카드 지원 (오늘 수령 완료)" : "💳 일일 법인카드 지원 (+200칩)";
     }
+
+    // 모바일 초슬림 상단 바 동기화 (라운드 / 내 칩 / 부채 / 바로 다음판 / 대출)
+    const mobRound = $("mob-round-badge");
+    const mobChips = $("mob-chips-badge");
+    const mobDebt = $("mob-debt-badge");
+    const mobNext = $("btn-mob-next");
+    const mobLoan = $("btn-mob-loan");
+    if (mobRound) mobRound.textContent = $("ribbon-round-num").textContent;
+    if (mobChips) mobChips.textContent = formatWon(displayChips);
+    if (mobDebt) {
+      mobDebt.textContent = `대출 ${formatWon(displayDebt)}`;
+      mobDebt.classList.toggle("zero", displayDebt <= 0);
+    }
+    if (mobNext) {
+      const showQuickNext = Boolean(room && appState.isHost && !$("btn-start-round").disabled);
+      mobNext.classList.toggle("hidden", !showQuickNext);
+    }
+    if (mobLoan) {
+      const showQuickLoan = Boolean(loanBtn && !loanBtn.disabled);
+      mobLoan.classList.toggle("hidden", !showQuickLoan);
+    }
   }
 
   function renderSummaryModal(room) {
@@ -3111,6 +3164,7 @@
       row.style.display = "";
       const isMe = i === appState.mySeat;
       row.classList.toggle("is-me", isMe);
+      row.classList.toggle("is-opponent", !isMe);
       row.classList.toggle("active-turn", i === activeTurnSeat);
       row.classList.toggle("is-doubted", i === doubtTargetSeat);
 
@@ -3207,6 +3261,7 @@
       row.style.display = "";
       const isMe = i === appState.mySeat;
       row.classList.toggle("is-me", isMe);
+      row.classList.toggle("is-opponent", !isMe);
       row.classList.toggle("active-turn", i === activeSeat);
       row.classList.toggle("is-doubted", i === doubtTargetSeat);
 
@@ -3355,6 +3410,16 @@
     $("btn-chat-toggle").addEventListener("click", toggleChat);
     $("btn-chat-close").addEventListener("click", toggleChat);
     if ($("btn-mobile-chat-fab")) $("btn-mobile-chat-fab").addEventListener("click", toggleChat);
+    if ($("btn-mob-chat")) $("btn-mob-chat").addEventListener("click", toggleChat);
+    if ($("btn-mob-menu")) {
+      $("btn-mob-menu").addEventListener("click", () => {
+        SoundFX.click();
+        const appEl = $("excel-app");
+        if (appEl) appEl.classList.toggle("mobile-menu-open");
+      });
+    }
+    if ($("btn-mob-next")) $("btn-mob-next").addEventListener("click", startNewRound);
+    if ($("btn-mob-loan")) $("btn-mob-loan").addEventListener("click", handleEmergencyLoan);
     $("chat-form").addEventListener("submit", handleChatSubmit);
 
     // Lobby actions

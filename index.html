@@ -14,6 +14,21 @@
 </head>
 <body>
   <div id="excel-app" class="excel-app">
+    <!-- Mobile Ultra-Slim Game Top Bar (visible ONLY on <=768px during gameplay) -->
+    <div id="mobile-game-topbar" class="mobile-game-topbar">
+      <div class="mob-top-metrics">
+        <span id="mob-round-badge" class="mob-pill mob-pill-round">1/5판</span>
+        <span id="mob-chips-badge" class="mob-pill mob-pill-chips">₩1,000</span>
+        <span id="mob-debt-badge" class="mob-pill mob-pill-debt">대출 ₩0</span>
+      </div>
+      <div class="mob-top-actions">
+        <button id="btn-mob-next" class="mob-top-btn mob-top-btn-go hidden" type="button">▶ 다음판</button>
+        <button id="btn-mob-loan" class="mob-top-btn mob-top-btn-loan hidden" type="button">🏦 +500</button>
+        <button id="btn-mob-menu" class="mob-top-btn" type="button">☰ 메뉴</button>
+        <button id="btn-mob-chat" class="mob-top-btn" type="button">💬 채팅</button>
+      </div>
+    </div>
+
     <!-- Top Excel Title Bar -->
     <header class="excel-titlebar">
       <div class="titlebar-left">
@@ -424,11 +439,11 @@
                 </td>
               </tr>
               <!-- Round Log Rows -->
-              <tr>
+              <tr class="log-row-header">
                 <td class="row-hdr">8</td>
                 <td colspan="12" class="cell-header">실시간 정산 내역 (최근 로그)</td>
               </tr>
-              <tr>
+              <tr class="log-row-body">
                 <td class="row-hdr">9</td>
                 <td colspan="12" class="cell-log-container">
                   <div id="bj-log-list" class="log-list"></div>
@@ -549,11 +564,11 @@
                   </div>
                 </td>
               </tr>
-              <tr>
+              <tr class="log-row-header">
                 <td class="row-hdr">7</td>
                 <td colspan="12" class="cell-header">실시간 정산 내역 (최근 로그)</td>
               </tr>
-              <tr>
+              <tr class="log-row-body">
                 <td class="row-hdr">8</td>
                 <td colspan="12" class="cell-log-container">
                   <div id="vp-log-list" class="log-list"></div>

@@ -463,6 +463,10 @@ measurementId: "G-D749639R15"
     return code;
   }
 
+  function isHumanSeat(seat) {
+    return Boolean(seat && !seat.isAI && !String(seat.uid || "").startsWith("AI_"));
+  }
+
   async function joinRoom(code, player) {
     if (!isConfigured || !db) {
       throw new Error("Firebase가 설정되지 않았습니다.");
@@ -473,60 +477,107 @@ measurementId: "G-D749639R15"
     }
 
     const roomRef = db.ref(`rooms/${cleanCode}`);
+
+    // 콜드 캐시에서 transaction(null)으로 조기 중단되는 Firebase RTDB 이슈 방지: 사전 조회로 존재 여부 및 캐시 확보
+    const preSnap = await roomRef.once("value");
+    if (!preSnap.exists()) {
+      throw new Error("해당 방 코드를 찾을 수 없습니다.");
+    }
+    const preRoom = preSnap.val();
+    const alreadyInPre =
+      preRoom &&
+      preRoom.seats &&
+      Object.values(preRoom.seats).some((s) => s && s.uid === player.uid);
+    if (preRoom && preRoom.status === "playing" && !alreadyInPre) {
+      throw new Error("이미 정산이 진행 중인 방입니다.");
+    }
+
     let assignedSeat = -1;
+    let abortReason = "";
     const startChips = Number.isFinite(Number(player.chips)) ? Number(player.chips) : DEFAULT_SIGNUP_CHIPS;
     const startDebt = Number.isFinite(Number(player.debt)) ? Math.max(0, Number(player.debt)) : 0;
 
     const txResult = await roomRef.transaction((room) => {
       if (!room) {
-        return; // 존재하지 않는 방 (abort)
+        // 캐시가 비어 null이 들어온 경우 abort하지 않고 그대로 null 반환 → 서버 실제 값으로 자동 재시도
+        return room;
       }
       if (!room.seats) room.seats = {};
 
-      // 이미 참여 중인 uid면 재접속
+      // 1) 이미 참여 중인 uid면 재접속
       for (let i = 0; i < 4; i++) {
         const s = room.seats[i];
         if (s && s.uid === player.uid) {
           s.name = player.name;
+          s.isAI = false;
           s.debt = startDebt;
           s.connected = true;
           assignedSeat = i;
+          abortReason = "";
           room.updatedAt = serverTimestamp();
           return room;
         }
       }
 
       if (room.status === "playing") {
+        abortReason = "playing";
         return; // 진행 중인 방은 신규 입장 제한
       }
 
-      // 빈 자리 탐색
+      // 2) 실제 사람 플레이어 수만 카운트 (AI 봇은 정원에서 제외)
+      let humanCount = 0;
       for (let i = 0; i < 4; i++) {
-        if (!room.seats[i] || room.seats[i].isAI) {
-          room.seats[i] = {
-            uid: player.uid,
-            name: player.name,
-            isAI: false,
-            chips: startChips,
-            debt: startDebt,
-            connected: true,
-            joinedAt: serverTimestamp()
-          };
-          assignedSeat = i;
-          room.updatedAt = serverTimestamp();
-          return room;
-        }
+        if (isHumanSeat(room.seats[i])) humanCount++;
+      }
+      if (humanCount >= 4) {
+        abortReason = "full";
+        return; // 실제 사람 4명 만원
       }
 
-      return; // 만원
+      // 3) 빈 자리 우선 배정, 빈 자리가 없으면 대기실의 AI 봇 1명을 교체하여 입장
+      let targetSeat = -1;
+      for (let i = 0; i < 4; i++) {
+        if (!room.seats[i]) {
+          targetSeat = i;
+          break;
+        }
+      }
+      if (targetSeat === -1) {
+        for (let i = 0; i < 4; i++) {
+          if (!isHumanSeat(room.seats[i])) {
+            targetSeat = i;
+            break;
+          }
+        }
+      }
+      if (targetSeat === -1) {
+        abortReason = "full";
+        return;
+      }
+
+      room.seats[targetSeat] = {
+        uid: player.uid,
+        name: player.name,
+        isAI: false,
+        chips: startChips,
+        debt: startDebt,
+        connected: true,
+        joinedAt: serverTimestamp()
+      };
+      assignedSeat = targetSeat;
+      abortReason = "";
+      room.updatedAt = serverTimestamp();
+      return room;
     });
 
     if (!txResult.committed || assignedSeat === -1) {
+      if (abortReason === "playing") throw new Error("이미 정산이 진행 중인 방입니다.");
+      if (abortReason === "full") throw new Error("방이 가득 찼습니다 (최대 4명).");
       const snap = await roomRef.once("value");
       if (!snap.exists()) throw new Error("해당 방 코드를 찾을 수 없습니다.");
       const r = snap.val();
       if (r.status === "playing") throw new Error("이미 정산이 진행 중인 방입니다.");
-      throw new Error("방이 가득 찼습니다 (최대 4명).");
+      throw new Error("방 입장에 실패했습니다. 잠시 후 다시 시도하세요.");
     }
 
     roomRef.child(`seats/${assignedSeat}/connected`).onDisconnect().set(false);
