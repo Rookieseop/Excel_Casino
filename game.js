@@ -1123,7 +1123,12 @@
       for (const idx of seatIndices) {
         const actualBet = Math.min(baseBet, Math.max(0, Number(room.seats[idx].chips) || 0));
         room.seats[idx].chips = Math.max(0, (Number(room.seats[idx].chips) || 0) - actualBet);
-        const hand = [deck.pop(), deck.pop(), deck.pop(), deck.pop(), deck.pop()];
+        // 초기 5장은 모두 비공개(hidden: true)로 지급 → 본인 화면에서만 앞면 표시, 상대에게는 선언 전까지 ??
+        const hand = [0, 1, 2, 3, 4].map(() => {
+          const c = drawCardFromDeck(deck);
+          c.hidden = true;
+          return c;
+        });
         players[idx] = {
           seat: idx,
           bet: actualBet || baseBet,
@@ -1135,7 +1140,7 @@
           actualRank: null,
           done: false,
           statusText: "대기 중",
-          roundDelta: -baseBet
+          roundDelta: -(actualBet || baseBet)
         };
       }
 
@@ -1647,7 +1652,9 @@
       const stepRoom = structuredCloneSafe(appState.room);
       const sp = stepRoom.game.players[seatIdx];
       const idxToReplace = replaceIndices[k];
-      sp.cards[idxToReplace] = stepRoom.game.deck.pop();
+      const drawnCard = drawCardFromDeck(stepRoom.game.deck);
+      drawnCard.hidden = true; // 드로우 직후에도 선언 전까지는 상대에게 비공개(??) 유지
+      sp.cards[idxToReplace] = drawnCard;
       SoundFX.deal();
       await commitRoomState(stepRoom);
     }
@@ -1687,9 +1694,15 @@
     const p = game.players[seatIdx];
     const seatName = room.seats[seatIdx].name;
 
-    p.hiddenIndices = hiddenIndices.slice(0, 2).sort((a, b) => a - b);
-    p.hiddenIndices.forEach((i) => {
-      if (p.cards[i]) p.cards[i].hidden = true;
+    const cleanHidden = Array.from(new Set((hiddenIndices || []).map(Number).filter((n) => n >= 0 && n < 5))).slice(0, 2);
+    for (let i = 0; i < 5 && cleanHidden.length < 2; i++) {
+      if (!cleanHidden.includes(i)) cleanHidden.push(i);
+    }
+    p.hiddenIndices = cleanHidden.sort((a, b) => a - b);
+
+    // 족보 선언 완료 시점: 숨김 선택한 2장만 뒷면(hidden: true) 유지, 나머지 3장을 처음으로 공개(hidden: false)
+    p.cards.forEach((c, idx) => {
+      if (c) c.hidden = p.hiddenIndices.includes(idx);
     });
     p.revealedHiddenCount = 0;
     p.declaredRank = declaredRank;
@@ -1820,6 +1833,14 @@
     if (game.turnPtr >= game.seatOrder.length) {
       game.phase = "round_over";
       game.turnStartedAt = null;
+      // 라운드 종료 시 전체 카드 공개 보장
+      for (const idx of game.seatOrder) {
+        if (game.players[idx] && Array.isArray(game.players[idx].cards)) {
+          game.players[idx].cards.forEach((c) => {
+            if (c) c.hidden = false;
+          });
+        }
+      }
       finalizeRoundAndMaybeSummarize(room);
       pushLog("videopoker", `비디오 포커 라운드 #${game.round} 완료! [새 라운드]로 다음 판을 시작하세요.`, "good");
     } else {
@@ -3083,11 +3104,18 @@
   }
 
   function renderCardChip(card, ownerIsMe, options = {}) {
-    const { clickable = false, held = false, hideSelected = false, idx = 0 } = options;
+    const {
+      clickable = false,
+      held = false,
+      hideSelected = false,
+      idx = 0,
+      forceHidden = false,
+      showPrivateBadge = true
+    } = options;
     if (!card || typeof card !== "object") {
       return `<div class="card-chip hidden-card" data-card-idx="${idx}"><span>??</span></div>`;
     }
-    const isHiddenToOthers = isCardHidden(card);
+    const isHiddenToOthers = forceHidden || isCardHidden(card);
     const showFace = !isHiddenToOthers || ownerIsMe;
 
     const classes = ["card-chip"];
@@ -3101,7 +3129,8 @@
     }
 
     classes.push(isRedSuit(card.suit) ? "red" : "black");
-    if (isHiddenToOthers && ownerIsMe) {
+    const markPrivate = isHiddenToOthers && ownerIsMe && showPrivateBadge;
+    if (markPrivate) {
       classes.push("my-hidden-card");
     }
 
@@ -3110,7 +3139,7 @@
       : hideSelected
       ? `<span class="card-badge-top hide">숨김</span>`
       : "";
-    const subTag = isHiddenToOthers && ownerIsMe ? `<span class="card-sub">비공개</span>` : "";
+    const subTag = markPrivate ? `<span class="card-sub">비공개</span>` : "";
 
     return `<div class="${classes.join(" ")}" data-card-idx="${idx}">${topBadge}<span>${card.rank}${card.suit}</span>${subTag}</div>`;
   }
@@ -3259,7 +3288,7 @@
         continue;
       }
       row.style.display = "";
-      const isMe = i === appState.mySeat;
+      const isMe = Boolean(seat && !seat.isAI && seat.uid === appState.uid);
       row.classList.toggle("is-me", isMe);
       row.classList.toggle("is-opponent", !isMe);
       row.classList.toggle("active-turn", i === activeSeat);
@@ -3272,13 +3301,22 @@
       const canClickHold = isMe && activeSeat === i && game.phase === "hold";
       const canClickHide = isMe && activeSeat === i && game.phase === "hide_declare";
 
-      $(`vp-cards-${i}`).innerHTML = `<div class="card-strip">${p.cards
+      // 상대방 화면 규칙:
+      // 1) 선언 전(대기/홀드/드로우/숨김선택 중): 5장 전부 뒷면(??) 강제
+      // 2) 선언 후([의심!] 타임): 숨긴 2장만 뒷면(??), 나머지 3장 공개
+      // 3) 정산/오픈/라운드 종료: 5장 전부 공개
+      const hasDeclared = Boolean(p.declaredRank);
+      const forceAllHiddenToOpponent = !isMe && !hasDeclared && !p.done && game.phase !== "round_over";
+
+      $(`vp-cards-${i}`).innerHTML = `<div class="card-strip">${(p.cards || [])
         .map((c, idx) =>
           renderCardChip(c, isMe, {
             idx,
             clickable: canClickHold || canClickHide,
             held: canClickHold ? appState.localHoldSelection[idx] : false,
-            hideSelected: canClickHide ? appState.localHideSelection.includes(idx) : false
+            hideSelected: canClickHide ? appState.localHideSelection.includes(idx) : false,
+            forceHidden: forceAllHiddenToOpponent,
+            showPrivateBadge: hasDeclared
           })
         )
         .join("")}</div>`;
