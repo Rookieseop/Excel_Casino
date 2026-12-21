@@ -197,7 +197,7 @@
                 <td class="cell-label">계정 로그인</td>
                 <td colspan="5" class="cell-auth-inline">
                   <div id="auth-logged-out-box" class="auth-inline-row">
-                    <input id="input-auth-id" type="text" maxlength="16" class="excel-input auth-input" placeholder="아이디 (영문/숫자 3~16자)" autocomplete="username" />
+                    <input id="input-auth-id" type="text" maxlength="16" class="excel-input auth-input" placeholder="아이디 (영문/숫자 3~16자)" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
                     <input id="input-auth-pw" type="password" maxlength="32" class="excel-input auth-input" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" />
                     <button id="btn-auth-login" class="excel-btn excel-btn-green">로그인</button>
                     <button id="btn-auth-signup" class="excel-btn">회원가입 (+₩1,000)</button>
@@ -224,7 +224,7 @@
                 <td class="row-hdr">4</td>
                 <td class="cell-label">표시 닉네임</td>
                 <td colspan="3" class="cell-input-wrap">
-                  <input id="input-nickname" type="text" maxlength="16" class="excel-input" placeholder="예: 김민준 대리, 이서연 프로" value="" />
+                  <input id="input-nickname" type="text" maxlength="16" class="excel-input" placeholder="예: 김민준 대리, 이서연 프로" value="" autocapitalize="none" autocorrect="off" spellcheck="false" />
                 </td>
                 <td colspan="2" class="cell-action-inline">
                   <button id="btn-random-nick" class="excel-btn">🎲 직급/닉네임 랜덤 생성</button>
@@ -246,7 +246,7 @@
                 <td class="row-hdr">6</td>
                 <td class="cell-label">코드로 입장</td>
                 <td colspan="3" class="cell-input-wrap">
-                  <input id="input-room-code" type="text" maxlength="8" class="excel-input upper-input" placeholder="8자리 방 코드 입력" />
+                  <input id="input-room-code" type="text" maxlength="8" class="excel-input upper-input" placeholder="8자리 방 코드 입력" autocapitalize="characters" autocorrect="off" spellcheck="false" />
                 </td>
                 <td colspan="2" class="cell-action-inline">
                   <button id="btn-join-room" class="excel-btn">코드 입장</button>

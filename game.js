@@ -2420,10 +2420,22 @@
     }
   }
 
+  function sanitizeAuthIdOnSubmit(raw) {
+    return String(raw || "").replace(/\s+/g, "").toLowerCase();
+  }
+
   async function handleAuthSignup() {
     SoundFX.click();
-    const id = ($("input-auth-id").value || "").trim();
+    const id = sanitizeAuthIdOnSubmit($("input-auth-id").value);
     const pw = $("input-auth-pw").value || "";
+    if (!/^[a-z0-9._-]{3,16}$/.test(id)) {
+      setAuthMessage("아이디는 영문/숫자/._- 조합 3~16자로 입력하세요.", "err");
+      return;
+    }
+    if (pw.length < 6) {
+      setAuthMessage("비밀번호는 6자 이상 입력하세요.", "err");
+      return;
+    }
     setAuthMessage("회원가입 처리 중...");
     try {
       const res = await global.FirebaseSync.signUpWithId(id, pw);
@@ -2436,8 +2448,16 @@
 
   async function handleAuthLogin() {
     SoundFX.click();
-    const id = ($("input-auth-id").value || "").trim();
+    const id = sanitizeAuthIdOnSubmit($("input-auth-id").value);
     const pw = $("input-auth-pw").value || "";
+    if (!/^[a-z0-9._-]{3,16}$/.test(id)) {
+      setAuthMessage("아이디는 영문/숫자/._- 조합 3~16자로 입력하세요.", "err");
+      return;
+    }
+    if (!pw) {
+      setAuthMessage("비밀번호를 입력하세요.", "err");
+      return;
+    }
     setAuthMessage("로그인 중...");
     try {
       const res = await global.FirebaseSync.signInWithId(id, pw);

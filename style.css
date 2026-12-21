@@ -561,6 +561,8 @@ html, body {
   font-size: 12.5px;
   outline: none;
   background: #fff;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .excel-input:focus {
