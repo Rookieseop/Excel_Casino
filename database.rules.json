@@ -1,0 +1,78 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['chips']) && newData.child('chips').isNumber() && newData.child('chips').val() >= 0",
+        "id": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 16"
+        },
+        "nickname": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "chips": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+        },
+        "debt": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3000"
+        },
+        "dailyLoanTotal": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+        },
+        "lastLoanDate": {
+          ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/))"
+        },
+        "lastCheckInDate": {
+          ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/))"
+        }
+      }
+    },
+    "rooms": {
+      "$roomCode": {
+        ".read": "$roomCode.matches(/^[A-Z0-9]{8}$/)",
+        ".write": "$roomCode.matches(/^[A-Z0-9]{8}$/)",
+        ".validate": "newData.hasChildren(['code', 'hostUid', 'gameMode', 'baseBet', 'status']) && newData.child('code').val() === $roomCode",
+        "code": {
+          ".validate": "newData.isString() && newData.val() === $roomCode"
+        },
+        "gameMode": {
+          ".validate": "newData.isString() && (newData.val() === 'blackjack' || newData.val() === 'videopoker')"
+        },
+        "baseBet": {
+          ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 10000"
+        },
+        "totalRounds": {
+          ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 5 || newData.val() === 10)"
+        },
+        "currentRound": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+        },
+        "roundSummary": {
+          ".validate": "newData.val() === null || (newData.hasChildren(['totalRounds', 'rankings']) && newData.child('totalRounds').isNumber())"
+        },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'lobby' || newData.val() === 'playing')"
+        },
+        "seats": {
+          "$seatIdx": {
+            ".validate": "($seatIdx === '0' || $seatIdx === '1' || $seatIdx === '2' || $seatIdx === '3') && newData.hasChildren(['uid', 'name', 'chips']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('chips').isNumber()",
+            "debt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3000"
+            }
+          }
+        },
+        "game": {
+          ".validate": "newData.val() === null || newData.hasChildren(['mode', 'round', 'phase'])"
+        },
+        "chat": {
+          "$msgId": {
+            ".validate": "newData.hasChildren(['sender', 'text', 'at']) && newData.child('sender').isString() && newData.child('sender').val().length <= 20 && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 150"
+          }
+        }
+      }
+    }
+  }
+}

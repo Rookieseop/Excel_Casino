@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>분기별_자산정산_최종.xlsx - Excel</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Firebase Compat SDK (works both on static hosting and local file:// fallback) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
+  <script src="firebase.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div id="excel-app" class="excel-app">
+    <!-- Top Excel Title Bar -->
+    <header class="excel-titlebar">
+      <div class="titlebar-left">
+        <span class="excel-logo" title="Microsoft Excel">X</span>
+        <div class="quick-access">
+          <button id="btn-quick-save" class="qa-btn" title="자동 저장됨">💾</button>
+          <button id="btn-quick-lobby" class="qa-btn" title="로비 시트로 이동">↩</button>
+        </div>
+        <span class="doc-title">분기별_자산정산_최종.xlsx <span class="doc-subtitle">- 저장됨</span></span>
+      </div>
+      <div class="titlebar-center">
+        <div class="fake-search">
+          <span class="search-icon">🔍</span>
+          <span id="search-room-display">검색 (Alt+Q)</span>
+        </div>
+      </div>
+      <div class="titlebar-right">
+        <span id="header-user-badge" class="user-badge">게스트</span>
+        <button id="btn-chat-toggle" class="title-toggle-btn active" title="업무 메모 / 코멘트(채팅) 패널 열기/닫기">💬 업무 메모</button>
+        <button id="btn-sound-toggle" class="title-toggle-btn active" title="Web Audio 알림음 켜기/끄기">🔊 알림음: ON</button>
+        <button id="btn-rules-modal" class="title-toggle-btn" title="정산 규칙 및 블러핑 가이드">❓ 수식 도움말</button>
+        <div class="win-controls" aria-hidden="true">
+          <span>─</span><span>☐</span><span>✕</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Excel Ribbon Tabs -->
+    <nav class="excel-ribbon-tabs">
+      <button class="ribbon-tab file-tab" id="tab-file">파일</button>
+      <button class="ribbon-tab active" data-ribbon="home">홈</button>
+      <button class="ribbon-tab" data-ribbon="insert">삽입</button>
+      <button class="ribbon-tab" data-ribbon="layout">페이지 레이아웃</button>
+      <button class="ribbon-tab" data-ribbon="formulas">수식</button>
+      <button class="ribbon-tab" data-ribbon="data">데이터</button>
+      <button class="ribbon-tab" data-ribbon="review">검토</button>
+      <button class="ribbon-tab" data-ribbon="view">보기</button>
+      <div class="ribbon-right-meta">
+        <span id="connection-pill" class="conn-pill offline">로컬 연습 대기</span>
+      </div>
+    </nav>
+
+    <!-- Excel Ribbon Toolbar -->
+    <div class="excel-ribbon-bar">
+      <div class="ribbon-group">
+        <div class="ribbon-group-controls">
+          <button id="btn-ribbon-lobby" class="rib-btn rib-btn-lg">
+            <span class="rib-ico">📋</span>
+            <span>로비/방</span>
+          </button>
+          <div class="rib-col">
+            <button id="btn-copy-code" class="rib-btn-sm" disabled>방 코드 복사</button>
+            <button id="btn-copy-link" class="rib-btn-sm" disabled>초대 링크 복사</button>
+          </div>
+        </div>
+        <div class="ribbon-group-label">클립보드 / 공유</div>
+      </div>
+
+      <div class="ribbon-divider"></div>
+
+      <div class="ribbon-group">
+        <div class="ribbon-group-controls">
+          <select id="select-game-mode" class="rib-select" title="정산 시트(미니게임) 선택">
+            <option value="blackjack">시트1: 블랙잭 + 의심!</option>
+            <option value="videopoker">시트2: 비디오 포커 + 의심!</option>
+          </select>
+          <select id="select-base-bet" class="rib-select rib-select-sm" title="기본 정산 단위(베팅액)">
+            <option value="100" selected>단위: 100</option>
+            <option value="200">단위: 200</option>
+            <option value="500">단위: 500</option>
+          </select>
+        </div>
+        <div class="ribbon-group-label">시트 / 정산 단위</div>
+      </div>
+
+      <div class="ribbon-divider"></div>
+
+      <div class="ribbon-group">
+        <div class="ribbon-group-controls">
+          <button id="btn-start-round" class="rib-btn rib-btn-primary" disabled>
+            <span class="rib-ico">▶</span>
+            <span>새 라운드</span>
+          </button>
+          <div class="rib-col">
+            <button id="btn-emergency-loan" class="rib-btn-sm rib-btn-loan" disabled title="보유 칩이 최소 베팅액 미만일 때 사내 긴급 자금 +500 대출 (일 1,000 / 총 3,000 한도)">사내 긴급 자금 대출 (+500칩)</button>
+            <button id="btn-daily-checkin" class="rib-btn-sm rib-btn-checkin" disabled title="하루 1회(KST) 무료 법인카드 출석 보너스 +200칩 (부채 미증가)">💳 일일 법인카드 지원 (+200칩)</button>
+          </div>
+        </div>
+        <div class="ribbon-group-label">정산 실행 / 사내 지원</div>
+      </div>
+
+      <div class="ribbon-divider"></div>
+
+      <div class="ribbon-group ribbon-group-flex">
+        <div class="ribbon-summary-cells">
+          <div class="summary-mini">
+            <span class="sum-lbl">방 코드</span>
+            <strong id="ribbon-room-code">--------</strong>
+          </div>
+          <div class="summary-mini">
+            <span class="sum-lbl">라운드</span>
+            <strong id="ribbon-round-num">#0</strong>
+          </div>
+          <div class="summary-mini">
+            <span id="ribbon-chips-label" class="sum-lbl">보유 칩</span>
+            <strong id="ribbon-my-chips">₩1,000</strong>
+          </div>
+          <div class="summary-mini">
+            <span class="sum-lbl">누적 대출</span>
+            <strong id="ribbon-my-debt" class="text-debt">₩0</strong>
+          </div>
+          <div class="summary-mini">
+            <span class="sum-lbl">순자산(칩-대출)</span>
+            <strong id="ribbon-my-net">₩1,000</strong>
+          </div>
+          <div class="summary-mini summary-mini-wide">
+            <span class="sum-lbl">남은 대출 한도</span>
+            <strong id="ribbon-loan-limits" class="text-limit">일 ₩1,000 / 총 ₩3,000</strong>
+          </div>
+        </div>
+        <div class="ribbon-group-label">현재 시트 요약</div>
+      </div>
+    </div>
+
+    <!-- Excel Formula Bar (Real-time Status Log) -->
+    <div class="excel-formula-bar">
+      <div id="formula-name-box" class="name-box">A1</div>
+      <div class="formula-icons">
+        <span class="fx-btn" title="취소">✕</span>
+        <span class="fx-btn" title="입력">✓</span>
+        <span class="fx-symbol">fx</span>
+      </div>
+      <div id="formula-log-output" class="formula-input" role="status" aria-live="polite">
+        =READY("분기별_자산정산_최종.xlsx") | 닉네임을 입력하고 방을 생성하거나 AI 3명 연습 모드를 시작하세요.
+      </div>
+      <div id="formula-round-progress" class="formula-round-badge hidden">0 / 5판</div>
+    </div>
+
+    <!-- Main Workspace (Spreadsheet Viewport + Excel Comments/Memo Side Pane) -->
+    <div class="workspace-split">
+    <main class="sheet-viewport">
+      <!-- Column Headers -->
+      <div class="col-header-row" aria-hidden="true">
+        <div class="corner-cell">◢</div>
+        <div class="col-hdr">A</div>
+        <div class="col-hdr">B</div>
+        <div class="col-hdr">C</div>
+        <div class="col-hdr">D</div>
+        <div class="col-hdr">E</div>
+        <div class="col-hdr">F</div>
+        <div class="col-hdr">G</div>
+        <div class="col-hdr">H</div>
+        <div class="col-hdr">I</div>
+        <div class="col-hdr">J</div>
+        <div class="col-hdr">K</div>
+        <div class="col-hdr">L</div>
+      </div>
+
+      <!-- Sheet Content Area -->
+      <div class="sheet-body-wrap">
+        <!-- ==================== VIEW 1: LOBBY SHEET ==================== -->
+        <section id="view-lobby" class="sheet-view active">
+          <table class="excel-grid lobby-grid">
+            <tbody>
+              <tr>
+                <td class="row-hdr">1</td>
+                <td colspan="12" class="cell-title-banner">
+                  <strong>2026년 4분기 부서별 자산정산 통합 워크북</strong>
+                  <span class="cell-muted"> — 실시간 멀티플레이 심리전 카지노 (2~4인 / AI 연습 지원)</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="row-hdr">2</td>
+                <td class="cell-header">항목</td>
+                <td colspan="5" class="cell-header">접속 및 방 설정</td>
+                <td class="cell-header">참여 현황</td>
+                <td colspan="5" class="cell-header">대기실 참여자 목록 (최대 4명)</td>
+              </tr>
+              <tr>
+                <td class="row-hdr">3</td>
+                <td class="cell-label">계정 로그인</td>
+                <td colspan="5" class="cell-auth-inline">
+                  <div id="auth-logged-out-box" class="auth-inline-row">
+                    <input id="input-auth-id" type="text" maxlength="16" class="excel-input auth-input" placeholder="아이디 (영문/숫자 3~16자)" autocomplete="username" />
+                    <input id="input-auth-pw" type="password" maxlength="32" class="excel-input auth-input" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" />
+                    <button id="btn-auth-login" class="excel-btn excel-btn-green">로그인</button>
+                    <button id="btn-auth-signup" class="excel-btn">회원가입 (+₩1,000)</button>
+                  </div>
+                  <div id="auth-logged-in-box" class="auth-inline-row hidden">
+                    <span id="auth-user-summary" class="auth-pill">로그인됨</span>
+                    <span id="auth-account-chips" class="auth-chips-pill">보유 칩: ₩1,000</span>
+                    <span id="auth-account-debt" class="auth-debt-pill">누적 대출: ₩0</span>
+                    <span id="auth-account-net" class="auth-net-pill">순자산: ₩1,000</span>
+                    <span id="auth-loan-limits" class="auth-limit-pill">한도: 일 ₩1,000 / 총 ₩3,000</span>
+                    <button id="btn-lobby-loan" class="excel-btn excel-btn-loan-sm" disabled>긴급 대출 +500</button>
+                    <button id="btn-lobby-checkin" class="excel-btn excel-btn-checkin-sm" disabled>법인카드 +200</button>
+                    <button id="btn-auth-logout" class="excel-btn">로그아웃</button>
+                  </div>
+                  <div id="auth-status-msg" class="auth-msg">아이디/비밀번호만으로 간편 가입·로그인 (개인정보 미수집)</div>
+                </td>
+                <td class="cell-label">방 코드</td>
+                <td colspan="3" id="lobby-room-code-cell" class="cell-code">미접속</td>
+                <td colspan="2" class="cell-action-inline">
+                  <button id="btn-lobby-copy-invite" class="excel-btn" disabled>초대 링크 복사</button>
+                </td>
+              </tr>
+              <tr>
+                <td class="row-hdr">4</td>
+                <td class="cell-label">표시 닉네임</td>
+                <td colspan="3" class="cell-input-wrap">
+                  <input id="input-nickname" type="text" maxlength="16" class="excel-input" placeholder="예: 김민준 대리, 이서연 프로" value="" />
+                </td>
+                <td colspan="2" class="cell-action-inline">
+                  <button id="btn-random-nick" class="excel-btn">🎲 직급/닉네임 랜덤 생성</button>
+                </td>
+                <td class="cell-label">Seat 1 (P1)</td>
+                <td colspan="5" id="lobby-seat-0" class="cell-seat">비어 있음</td>
+              </tr>
+              <tr>
+                <td class="row-hdr">5</td>
+                <td class="cell-label">실시간 방 생성</td>
+                <td colspan="5" class="cell-action-inline">
+                  <button id="btn-create-room" class="excel-btn excel-btn-green">새 방 만들기 (8자리 코드)</button>
+                  <span id="firebase-status-hint" class="hint-text">Firebase 연결 확인 중...</span>
+                </td>
+                <td class="cell-label">Seat 2 (P2)</td>
+                <td colspan="5" id="lobby-seat-1" class="cell-seat">비어 있음</td>
+              </tr>
+              <tr>
+                <td class="row-hdr">6</td>
+                <td class="cell-label">코드로 입장</td>
+                <td colspan="3" class="cell-input-wrap">
+                  <input id="input-room-code" type="text" maxlength="8" class="excel-input upper-input" placeholder="8자리 방 코드 입력" />
+                </td>
+                <td colspan="2" class="cell-action-inline">
+                  <button id="btn-join-room" class="excel-btn">코드 입장</button>
+                </td>
+                <td class="cell-label">Seat 3 (P3)</td>
+                <td colspan="5" id="lobby-seat-2" class="cell-seat">비어 있음</td>
+              </tr>
+              <tr>
+                <td class="row-hdr">7</td>
+                <td class="cell-label">혼자 연습하기</td>
+                <td colspan="5" class="cell-action-inline">
+                  <button id="btn-start-ai" class="excel-btn excel-btn-accent">AI 3명 연습 모드 바로 시작</button>
+                  <span class="hint-text">연습 전용 임시 칩 사용 (계정 칩 미반영)</span>
+                </td>
+                <td class="cell-label">Seat 4 (P4)</td>
+                <td colspan="5" id="lobby-seat-3" class="cell-seat">비어 있음</td>
+              </tr>
+              <tr>
+                <td class="row-hdr">8</td>
+                <td class="cell-label">종목 / 판수 / 베팅</td>
+                <td colspan="5" class="cell-action-inline">
+                  <div class="room-options-wrap">
+                    <label class="radio-cell"><input type="radio" name="lobby-game" value="blackjack" checked /> 블랙잭(의심)</label>
+                    <label class="radio-cell"><input type="radio" name="lobby-game" value="videopoker" /> 비디오포커(의심)</label>
+                    <span class="opt-sep">|</span>
+                    <select id="select-lobby-rounds" class="excel-select excel-select-sm" title="진행 판수 선택">
+                      <option value="5" selected>5판 (스피드)</option>
+                      <option value="10">10판 (정규)</option>
+                      <option value="0">무한 (자유)</option>
+                    </select>
+                    <select id="select-lobby-bet" class="excel-select excel-select-sm" title="테이블 기본 베팅액">
+                      <option value="100" selected>기본 베팅: 100</option>
+                      <option value="200">기본 베팅: 200</option>
+                      <option value="500">기본 베팅: 500</option>
+                    </select>
+                  </div>
+                </td>
+                <td class="cell-label">AI 빈자리</td>
+                <td colspan="5" class="cell-action-inline">
+                  <label class="radio-cell"><input id="chk-fill-ai" type="checkbox" checked /> 4명 미만일 때 AI로 빈자리 채우기</label>
+                </td>
+              </tr>
+              <tr>
+                <td class="row-hdr">9</td>
+                <td class="cell-label">대기실 제어</td>
+                <td colspan="11" class="cell-action-inline">
+                  <button id="btn-lobby-start-mp" class="excel-btn excel-btn-green" disabled>멀티플레이 정산 시작 (방장)</button>
+                  <button id="btn-lobby-leave" class="excel-btn" disabled>방 나가기</button>
+                </td>
+              </tr>
+              <tr>
+                <td class="row-hdr">10</td>
+                <td colspan="12" class="cell-header">핵심 공통 정산 공식: [의심!] 블러핑 콜 (7초 실시간 카운트다운 · 1의 자리 올림)</td>
+              </tr>
+              <tr>
+                <td class="row-hdr">11</td>
+                <td colspan="2" class="cell-label">기준 금액 (base)</td>
+                <td colspan="10" class="cell-text">
+                  <strong>블랙잭:</strong> 기본 베팅액 &nbsp;|&nbsp; <strong>비디오 포커:</strong> <code>베팅액 × 선언한 족보 배당</code>
+                </td>
+              </tr>
+              <tr>
+                <td class="row-hdr">12</td>
+                <td colspan="2" class="cell-label cell-good">의심 성공 (구라 적발)</td>
+                <td colspan="10" class="cell-text">
+                  구라 유저 손실: <code>Math.ceil(base * 1.5)</code> &nbsp;→&nbsp; 의심 성공자 N명 각자 획득: <code>Math.ceil((base * 1.5) / N)</code>
+                </td>
+              </tr>
+              <tr>
+                <td class="row-hdr">13</td>
+                <td colspan="2" class="cell-label cell-bad">의심 실패 (진실이었음)</td>
+                <td colspan="10" class="cell-text">
+                  의심 실패자 N명 각자 지불: <code>Math.ceil((base * 1.2) / N)</code> &nbsp;→&nbsp; 진실 선언 유저 획득: <code>Math.ceil(base * 1.2)</code>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ==================== VIEW 2: BLACKJACK SHEET ==================== -->
+        <section id="view-blackjack" class="sheet-view">
+          <!-- Shared Doubt Banner (Excel Alert Row) -->
+          <div id="bj-doubt-bar" class="doubt-banner hidden">
+            <div class="doubt-info">
+              <span class="doubt-badge">⚠ 의심 검토 타임</span>
+              <span id="bj-doubt-desc">플레이어가 비공개 카드를 받고 Stay를 선언했습니다.</span>
+              <span id="bj-doubt-meta" class="doubt-meta">기준액: 100 | 의심자: 0명</span>
+            </div>
+            <div class="doubt-controls">
+              <div class="timer-cell">
+                <div class="timer-bar-track"><div id="bj-timer-fill" class="timer-bar-fill"></div></div>
+                <span id="bj-timer-text" class="timer-text">7.0s</span>
+              </div>
+              <button id="btn-bj-doubt" class="excel-btn excel-btn-danger">🚨 [의심!] 호출</button>
+              <button id="btn-bj-pass" class="excel-btn">통과 (믿음)</button>
+            </div>
+          </div>
+
+          <table class="excel-grid game-grid">
+            <thead>
+              <tr>
+                <th class="row-hdr">1</th>
+                <th colspan="2" class="cell-header">참여자 / 구분</th>
+                <th colspan="5" class="cell-header">보유 항목 (카드 내역)</th>
+                <th class="cell-header">합계</th>
+                <th class="cell-header">베팅액</th>
+                <th class="cell-header">상태 / 선언</th>
+                <th colspan="2" class="cell-header">보유 자산 (손익)</th>
+              </tr>
+            </thead>
+            <tbody id="bj-table-body">
+              <!-- Dealer Row -->
+              <tr id="bj-row-dealer" class="dealer-row">
+                <td class="row-hdr">2</td>
+                <td colspan="2" class="cell-player-name">
+                  <span class="seat-tag dealer-tag">DEALER</span> 본사 감사팀 (딜러)
+                </td>
+                <td colspan="5" id="bj-cards-dealer" class="cell-cards"></td>
+                <td id="bj-sum-dealer" class="cell-num">-</td>
+                <td class="cell-num cell-muted">HOUSE</td>
+                <td id="bj-status-dealer" class="cell-status">대기 중</td>
+                <td colspan="2" class="cell-num cell-muted">무제한</td>
+              </tr>
+              <!-- Player Rows P1..P4 -->
+              <tr id="bj-row-0" class="player-row">
+                <td class="row-hdr">3</td>
+                <td colspan="2" id="bj-name-0" class="cell-player-name">-</td>
+                <td colspan="5" id="bj-cards-0" class="cell-cards"></td>
+                <td id="bj-sum-0" class="cell-num">-</td>
+                <td id="bj-bet-0" class="cell-num">-</td>
+                <td id="bj-status-0" class="cell-status">-</td>
+                <td colspan="2" id="bj-chips-0" class="cell-num">-</td>
+              </tr>
+              <tr id="bj-row-1" class="player-row">
+                <td class="row-hdr">4</td>
+                <td colspan="2" id="bj-name-1" class="cell-player-name">-</td>
+                <td colspan="5" id="bj-cards-1" class="cell-cards"></td>
+                <td id="bj-sum-1" class="cell-num">-</td>
+                <td id="bj-bet-1" class="cell-num">-</td>
+                <td id="bj-status-1" class="cell-status">-</td>
+                <td colspan="2" id="bj-chips-1" class="cell-num">-</td>
+              </tr>
+              <tr id="bj-row-2" class="player-row">
+                <td class="row-hdr">5</td>
+                <td colspan="2" id="bj-name-2" class="cell-player-name">-</td>
+                <td colspan="5" id="bj-cards-2" class="cell-cards"></td>
+                <td id="bj-sum-2" class="cell-num">-</td>
+                <td id="bj-bet-2" class="cell-num">-</td>
+                <td id="bj-status-2" class="cell-status">-</td>
+                <td colspan="2" id="bj-chips-2" class="cell-num">-</td>
+              </tr>
+              <tr id="bj-row-3" class="player-row">
+                <td class="row-hdr">6</td>
+                <td colspan="2" id="bj-name-3" class="cell-player-name">-</td>
+                <td colspan="5" id="bj-cards-3" class="cell-cards"></td>
+                <td id="bj-sum-3" class="cell-num">-</td>
+                <td id="bj-bet-3" class="cell-num">-</td>
+                <td id="bj-status-3" class="cell-status">-</td>
+                <td colspan="2" id="bj-chips-3" class="cell-num">-</td>
+              </tr>
+              <!-- Action Control Row -->
+              <tr class="action-row">
+                <td class="row-hdr">7</td>
+                <td colspan="2" class="cell-label">
+                  내 액션 제어
+                  <span id="bj-turn-timer-pill" class="turn-timer-pill hidden">⏱ 15.0s</span>
+                </td>
+                <td colspan="10" class="cell-actions">
+                  <button id="btn-bj-hit" class="excel-btn excel-btn-green" disabled>Hit (카드 받기)</button>
+                  <button id="btn-bj-stand" class="excel-btn excel-btn-accent" disabled>Stand / Stay (턴 종료)</button>
+                  <button id="btn-bj-double" class="excel-btn" disabled>Double Down (×2)</button>
+                  <span id="bj-bluff-tip" class="action-tip">
+                    ※ 합계 <strong>17 이상</strong>에서 Hit 시 비공개(<code>??</code>) 카드가 지급되어 버스트 블러핑이 가능합니다.
+                  </span>
+                </td>
+              </tr>
+              <!-- Round Log Rows -->
+              <tr>
+                <td class="row-hdr">8</td>
+                <td colspan="12" class="cell-header">실시간 정산 내역 (최근 로그)</td>
+              </tr>
+              <tr>
+                <td class="row-hdr">9</td>
+                <td colspan="12" class="cell-log-container">
+                  <div id="bj-log-list" class="log-list"></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ==================== VIEW 3: VIDEO POKER SHEET ==================== -->
+        <section id="view-videopoker" class="sheet-view">
+          <!-- Fixed 9/6 Paytable at top of Video Poker UI -->
+          <div class="paytable-bar">
+            <div class="paytable-title">표준 9/6 Jacks or Better 배당표</div>
+            <div id="vp-paytable-grid" class="paytable-grid">
+              <div class="pt-item" data-rank="royal_flush"><span>로열 스트레이트 플러시</span><strong>×250</strong></div>
+              <div class="pt-item" data-rank="straight_flush"><span>스트레이트 플러시</span><strong>×50</strong></div>
+              <div class="pt-item" data-rank="four_of_a_kind"><span>포카드</span><strong>×25</strong></div>
+              <div class="pt-item" data-rank="full_house"><span>풀하우스</span><strong>×9</strong></div>
+              <div class="pt-item" data-rank="flush"><span>플러시</span><strong>×6</strong></div>
+              <div class="pt-item" data-rank="straight"><span>스트레이트</span><strong>×4</strong></div>
+              <div class="pt-item" data-rank="three_of_a_kind"><span>트리플</span><strong>×3</strong></div>
+              <div class="pt-item" data-rank="two_pair"><span>투페어</span><strong>×2</strong></div>
+              <div class="pt-item" data-rank="jacks_or_better"><span>원페어 (J·Q·K·A)</span><strong>×1</strong></div>
+              <div class="pt-item" data-rank="nothing"><span>그 외</span><strong>×0</strong></div>
+            </div>
+          </div>
+
+          <!-- Shared Doubt Banner for Video Poker -->
+          <div id="vp-doubt-bar" class="doubt-banner hidden">
+            <div class="doubt-info">
+              <span class="doubt-badge">⚠ 족보 의심 타임</span>
+              <span id="vp-doubt-desc">플레이어가 족보를 선언했습니다.</span>
+              <span id="vp-doubt-meta" class="doubt-meta">기준액: 0 | 의심자: 0명</span>
+            </div>
+            <div class="doubt-controls">
+              <div class="timer-cell">
+                <div class="timer-bar-track"><div id="vp-timer-fill" class="timer-bar-fill"></div></div>
+                <span id="vp-timer-text" class="timer-text">7.0s</span>
+              </div>
+              <button id="btn-vp-doubt" class="excel-btn excel-btn-danger">🚨 [의심!] 호출</button>
+              <button id="btn-vp-pass" class="excel-btn">통과 (믿음)</button>
+            </div>
+          </div>
+
+          <table class="excel-grid game-grid">
+            <thead>
+              <tr>
+                <th class="row-hdr">1</th>
+                <th colspan="2" class="cell-header">참여자</th>
+                <th colspan="5" class="cell-header">5장 핸드 (Hold / 숨김 2장 선택)</th>
+                <th colspan="2" class="cell-header">선언 족보 (배당)</th>
+                <th class="cell-header">상태</th>
+                <th colspan="2" class="cell-header">보유 자산 (손익)</th>
+              </tr>
+            </thead>
+            <tbody id="vp-table-body">
+              <tr id="vp-row-0" class="player-row">
+                <td class="row-hdr">2</td>
+                <td colspan="2" id="vp-name-0" class="cell-player-name">-</td>
+                <td colspan="5" id="vp-cards-0" class="cell-cards vp-cards-cell"></td>
+                <td colspan="2" id="vp-decl-0" class="cell-decl">-</td>
+                <td id="vp-status-0" class="cell-status">-</td>
+                <td colspan="2" id="vp-chips-0" class="cell-num">-</td>
+              </tr>
+              <tr id="vp-row-1" class="player-row">
+                <td class="row-hdr">3</td>
+                <td colspan="2" id="vp-name-1" class="cell-player-name">-</td>
+                <td colspan="5" id="vp-cards-1" class="cell-cards vp-cards-cell"></td>
+                <td colspan="2" id="vp-decl-1" class="cell-decl">-</td>
+                <td id="vp-status-1" class="cell-status">-</td>
+                <td colspan="2" id="vp-chips-1" class="cell-num">-</td>
+              </tr>
+              <tr id="vp-row-2" class="player-row">
+                <td class="row-hdr">4</td>
+                <td colspan="2" id="vp-name-2" class="cell-player-name">-</td>
+                <td colspan="5" id="vp-cards-2" class="cell-cards vp-cards-cell"></td>
+                <td colspan="2" id="vp-decl-2" class="cell-decl">-</td>
+                <td id="vp-status-2" class="cell-status">-</td>
+                <td colspan="2" id="vp-chips-2" class="cell-num">-</td>
+              </tr>
+              <tr id="vp-row-3" class="player-row">
+                <td class="row-hdr">5</td>
+                <td colspan="2" id="vp-name-3" class="cell-player-name">-</td>
+                <td colspan="5" id="vp-cards-3" class="cell-cards vp-cards-cell"></td>
+                <td colspan="2" id="vp-decl-3" class="cell-decl">-</td>
+                <td id="vp-status-3" class="cell-status">-</td>
+                <td colspan="2" id="vp-chips-3" class="cell-num">-</td>
+              </tr>
+              <!-- Video Poker Interactive Controls -->
+              <tr class="action-row">
+                <td class="row-hdr">6</td>
+                <td colspan="2" class="cell-label">
+                  내 작업 단계
+                  <span id="vp-turn-timer-pill" class="turn-timer-pill hidden">⏱ 15.0s</span>
+                </td>
+                <td colspan="10" class="cell-actions">
+                  <div id="vp-step-hold" class="vp-step-controls">
+                    <button id="btn-vp-draw" class="excel-btn excel-btn-green" disabled>선택 외 카드 교체 (Draw)</button>
+                    <span class="action-tip">유지할 카드를 클릭해 <strong>HOLD</strong> 표시 후 교체하세요.</span>
+                  </div>
+                  <div id="vp-step-hide" class="vp-step-controls hidden">
+                    <span id="vp-actual-rank-badge" class="rank-pill">실제 족보: -</span>
+                    <select id="select-vp-declare" class="excel-select">
+                      <option value="royal_flush">로열 스트레이트 플러시 (×250)</option>
+                      <option value="straight_flush">스트레이트 플러시 (×50)</option>
+                      <option value="four_of_a_kind">포카드 (×25)</option>
+                      <option value="full_house">풀하우스 (×9)</option>
+                      <option value="flush">플러시 (×6)</option>
+                      <option value="straight">스트레이트 (×4)</option>
+                      <option value="three_of_a_kind">트리플 (×3)</option>
+                      <option value="two_pair">투페어 (×2)</option>
+                      <option value="jacks_or_better">원페어 J·Q·K·A (×1)</option>
+                      <option value="nothing">그 외 (×0)</option>
+                    </select>
+                    <button id="btn-vp-declare" class="excel-btn excel-btn-accent" disabled>2장 숨기고 족보 선언</button>
+                    <span id="vp-hide-tip" class="action-tip">숨길 카드 <strong>2장</strong>을 클릭하세요 (<span id="vp-hide-count">0</span>/2)</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="row-hdr">7</td>
+                <td colspan="12" class="cell-header">실시간 정산 내역 (최근 로그)</td>
+              </tr>
+              <tr>
+                <td class="row-hdr">8</td>
+                <td colspan="12" class="cell-log-container">
+                  <div id="vp-log-list" class="log-list"></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+
+    <!-- Right-side Excel "업무 메모 / 코멘트" Mini Chat Pane -->
+    <aside id="chat-pane" class="chat-pane" aria-label="업무 메모 및 코멘트">
+      <div class="chat-pane-header">
+        <div class="chat-pane-title">
+          <strong>업무 메모 / 코멘트</strong>
+          <span id="chat-mode-badge" class="chat-mode-badge">임시 메모</span>
+        </div>
+        <button id="btn-chat-close" class="chat-close-btn" title="메모 창 닫기">✕</button>
+      </div>
+      <div id="chat-messages" class="chat-messages">
+        <div class="chat-empty">메모가 없습니다. 팀원에게 짧은 코멘트를 남겨보세요.</div>
+      </div>
+      <form id="chat-form" class="chat-input-bar">
+        <input id="input-chat-msg" type="text" maxlength="120" class="excel-input chat-input" placeholder="셀 코멘트 입력 (Enter)" autocomplete="off" />
+        <button id="btn-chat-send" type="submit" class="excel-btn excel-btn-green">등록</button>
+      </form>
+    </aside>
+    </div>
+
+    <!-- Bottom Excel Sheet Tabs & Status Bar -->
+    <footer class="excel-footer">
+      <div class="sheet-tabs-bar">
+        <div class="sheet-nav-arrows" aria-hidden="true">◀ ▶</div>
+        <button class="sheet-tab active" data-sheet="lobby">로비_접속</button>
+        <button class="sheet-tab" data-sheet="blackjack">Sheet1_블랙잭</button>
+        <button class="sheet-tab" data-sheet="videopoker">Sheet2_비디오포커</button>
+        <span class="sheet-add" title="새 시트">+</span>
+      </div>
+      <div class="excel-statusbar">
+        <div class="status-left">
+          <span id="status-mode-text">준비</span>
+          <span class="status-sep">|</span>
+          <span id="status-sync-text">싱크: 로컬</span>
+        </div>
+        <div class="status-right">
+          <span>평균: ₩1,000</span>
+          <span class="status-sep">|</span>
+          <span>개수: 4</span>
+          <span class="status-sep">|</span>
+          <span class="zoom-bar">━●━━ 100%</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Final Quarterly Settlement Report Modal (분기 최종 결산 보고서) -->
+  <div id="summary-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-window summary-modal-window">
+      <div class="modal-header">
+        <span id="summary-modal-title">📊 분기 최종 결산 보고서 — 5판 정산 완료</span>
+        <button id="btn-close-summary" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body summary-body">
+        <!-- 꼴찌 박제 배너 (최저 실적자 1명 강조) -->
+        <div id="summary-worst-banner" class="worst-banner">
+          <div class="worst-banner-top">
+            <span class="worst-tag">⚠️ 감사팀 경위서 제출 대상</span>
+            <strong id="worst-player-name">-</strong>
+            <span id="worst-player-stats" class="worst-stats">순수익 ₩0 · 사내 대출 0회</span>
+          </div>
+          <div id="worst-drip-line" class="worst-drip">"커피 주문 링크 생성이 시급합니다."</div>
+        </div>
+
+        <!-- 1위~4위 엑셀 표 형태 결산 테이블 -->
+        <table class="excel-grid summary-table">
+          <thead>
+            <tr>
+              <th class="cell-header sum-col-rank">순위</th>
+              <th class="cell-header">임직원(닉네임)</th>
+              <th class="cell-header sum-col-num">최종 순수익</th>
+              <th class="cell-header sum-col-sm">의심 성공</th>
+              <th class="cell-header sum-col-sm">구라 적발</th>
+              <th class="cell-header">비고 (칭호)</th>
+            </tr>
+          </thead>
+          <tbody id="summary-rankings-body"></tbody>
+        </table>
+
+        <!-- 하단 제어: 방장 전용 리매치 + 전원 로비 나가기 -->
+        <div class="summary-footer">
+          <div id="summary-rematch-box" class="rematch-controls">
+            <select id="select-rematch-mode" class="excel-select excel-select-sm" title="리매치 종목 선택">
+              <option value="blackjack">블랙잭(의심)</option>
+              <option value="videopoker">비디오포커(의심)</option>
+            </select>
+            <select id="select-rematch-rounds" class="excel-select excel-select-sm" title="리매치 판수 선택">
+              <option value="5">5판 (스피드)</option>
+              <option value="10">10판 (정규)</option>
+              <option value="0">무한 (자유)</option>
+            </select>
+            <button id="btn-summary-rematch" class="excel-btn excel-btn-green">🔄 같은 멤버로 리매치</button>
+          </div>
+          <span id="summary-guest-wait" class="hint-text hidden">방장의 리매치 시작을 기다리는 중...</span>
+          <button id="btn-summary-lobby" class="excel-btn">로비로 나가기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules / Formula Help Modal -->
+  <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-window">
+      <div class="modal-header">
+        <span>수식 도움말 — 자산정산 및 [의심!] 블러핑 규칙</span>
+        <button id="btn-close-rules" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <h4>1. 공통 [의심!] 정산 공식 (1의 자리 올림)</h4>
+        <ul>
+          <li><strong>기준 금액 (base):</strong> 블랙잭은 <code>베팅액</code>, 비디오 포커는 <code>베팅액 × 선언한 족보 배당</code></li>
+          <li><strong>의심 성공 (구라 적발):</strong> 구라 유저 <code>-Math.ceil(base * 1.5)</code>, 의심 성공자 N명 각자 <code>+Math.ceil((base * 1.5) / N)</code></li>
+          <li><strong>의심 실패 (진실이었음):</strong> 의심 실패자 N명 각자 <code>-Math.ceil((base * 1.2) / N)</code>, 진실 선언자 <code>+Math.ceil(base * 1.2)</code></li>
+        </ul>
+        <h4>2. 블랙잭 + 의심!</h4>
+        <ul>
+          <li>순차 딜링 후 각 턴에 <code>Hit</code>, <code>Stand</code>, <code>Double Down</code>을 선택합니다.</li>
+          <li><strong>블러핑 규칙:</strong> 현재 합이 <strong>17 이상</strong>일 때 <code>Hit</code>을 하면 카드가 <strong>비공개(<code>??</code>)</strong>로 지급됩니다. 버스트(22 이상)가 나더라도 안 난 척 <code>Stay</code>하거나 추가 <code>Hit</code>이 가능합니다.</li>
+          <li>비공개 카드를 받은 상태로 턴을 마치면 전원에게 <strong>7초 [의심!] 타이머</strong>가 열립니다.</li>
+          <li>아무도 의심하지 않아 버스트 블러핑에 성공하면 버스트가 면제되고 베팅액만큼 이익을 얻습니다.</li>
+        </ul>
+        <h4>3. 비디오 포커 (9/6 Jacks or Better) + 의심!</h4>
+        <ul>
+          <li>5장 중 유지할 카드를 <code>HOLD</code>한 뒤 나머지를 왼쪽부터 순차 교체합니다.</li>
+          <li>교체 후 <strong>반드시 2장을 뒤집어 숨긴 뒤</strong> 9/6 배당표에서 족보를 선언합니다 (거짓 선언 가능).</li>
+          <li>7초 [의심!] 타임 종료 후 숨긴 카드 2장을 1장씩 공개하여 실제 족보와 대조해 정산합니다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1702 @@
+/* =========================================================
+   분기별_자산정산_최종.xlsx — Excel Disguised Casino UI
+   ========================================================= */
+
+:root {
+  --excel-green: #217346;
+  --excel-green-dark: #185c37;
+  --excel-green-light: #e6f2ec;
+  --excel-bg: #f3f2f1;
+  --excel-surface: #ffffff;
+  --excel-border: #d4d4d4;
+  --excel-header-bg: #f8f9fa;
+  --excel-text: #222222;
+  --excel-muted: #666666;
+  --cell-good-bg: #e2efda;
+  --cell-good-fg: #1e6b34;
+  --cell-bad-bg: #fce4d6;
+  --cell-bad-fg: #b42318;
+  --cell-warn-bg: #fff2cc;
+  --cell-warn-fg: #8a5a00;
+  --cell-info-bg: #ddebf7;
+  --cell-info-fg: #1d4e89;
+  --font-ui: "Malgun Gothic", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Consolas", "D2Coding", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--excel-text);
+  background: var(--excel-bg);
+  overflow: hidden;
+  user-select: none;
+}
+
+.excel-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ---------------- Top Title Bar ---------------- */
+.excel-titlebar {
+  height: 34px;
+  background: var(--excel-green);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.titlebar-left, .titlebar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.excel-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  background: #ffffff;
+  color: var(--excel-green);
+  font-weight: 800;
+  border-radius: 2px;
+  font-size: 13px;
+}
+
+.quick-access {
+  display: flex;
+  gap: 2px;
+}
+
+.qa-btn {
+  background: transparent;
+  border: none;
+  color: #e6f2ec;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 2px;
+  font-size: 12px;
+}
+
+.qa-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.doc-title {
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.doc-subtitle {
+  font-weight: 400;
+  opacity: 0.8;
+  font-size: 11px;
+}
+
+.titlebar-center {
+  flex: 0 1 320px;
+  display: flex;
+  justify-content: center;
+}
+
+.fake-search {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.user-badge {
+  background: rgba(255, 255, 255, 0.16);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11.5px;
+}
+
+.title-toggle-btn {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.title-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.title-toggle-btn.active {
+  background: #144d2e;
+  border-color: #9ed9b6;
+}
+
+.win-controls {
+  display: flex;
+  gap: 10px;
+  margin-left: 6px;
+  opacity: 0.75;
+  font-size: 11px;
+}
+
+/* ---------------- Ribbon Tabs & Bar ---------------- */
+.excel-ribbon-tabs {
+  height: 28px;
+  background: var(--excel-green);
+  display: flex;
+  align-items: flex-end;
+  padding: 0 8px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ribbon-tab {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.92);
+  padding: 5px 11px;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 2px 2px 0 0;
+}
+
+.ribbon-tab:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ribbon-tab.active {
+  background: var(--excel-bg);
+  color: var(--excel-green);
+  font-weight: 600;
+}
+
+.ribbon-right-meta {
+  margin-left: auto;
+  padding-bottom: 4px;
+}
+
+.conn-pill {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.conn-pill.online {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.conn-pill.offline {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.excel-ribbon-bar {
+  background: var(--excel-bg);
+  border-bottom: 1px solid var(--excel-border);
+  padding: 5px 10px;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.ribbon-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+}
+
+.ribbon-group-flex {
+  margin-left: auto;
+}
+
+.ribbon-group-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ribbon-group-label {
+  text-align: center;
+  font-size: 10.5px;
+  color: var(--excel-muted);
+}
+
+.ribbon-divider {
+  width: 1px;
+  background: #d0d0d0;
+  margin: 2px 0;
+}
+
+.rib-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rib-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid #cccccc;
+  border-radius: 2px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  cursor: pointer;
+  color: var(--excel-text);
+  min-height: 42px;
+}
+
+.rib-btn:hover:not(:disabled) {
+  background: var(--excel-green-light);
+  border-color: var(--excel-green);
+}
+
+.rib-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.rib-btn-primary {
+  background: var(--excel-green);
+  color: #fff;
+  border-color: var(--excel-green-dark);
+}
+
+.rib-btn-primary:hover:not(:disabled) {
+  background: var(--excel-green-dark);
+  color: #fff;
+}
+
+.rib-ico {
+  font-size: 14px;
+  line-height: 1.1;
+}
+
+.rib-btn-sm {
+  background: #ffffff;
+  border: 1px solid #cccccc;
+  border-radius: 2px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  cursor: pointer;
+  color: var(--excel-text);
+}
+
+.rib-btn-sm:hover:not(:disabled) {
+  background: var(--excel-green-light);
+  border-color: var(--excel-green);
+}
+
+.rib-btn-sm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rib-select {
+  height: 28px;
+  border: 1px solid #c6c6c6;
+  background: #fff;
+  padding: 0 6px;
+  font-size: 12px;
+  font-family: var(--font-ui);
+  border-radius: 2px;
+}
+
+.ribbon-summary-cells {
+  display: flex;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid #d4d4d4;
+  padding: 4px 10px;
+  border-radius: 2px;
+}
+
+.summary-mini {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 68px;
+}
+
+.sum-lbl {
+  font-size: 10px;
+  color: var(--excel-muted);
+}
+
+.summary-mini strong {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--excel-green-dark);
+}
+
+/* ---------------- Formula Bar ---------------- */
+.excel-formula-bar {
+  height: 28px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--excel-border);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.name-box {
+  width: 68px;
+  height: 100%;
+  border-right: 1px solid var(--excel-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #333;
+  background: #fafafa;
+}
+
+.formula-icons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-right: 1px solid var(--excel-border);
+  height: 100%;
+  color: #888;
+}
+
+.fx-symbol {
+  font-style: italic;
+  font-weight: 700;
+  color: #555;
+  font-family: Georgia, serif;
+}
+
+.formula-input {
+  flex: 1;
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #1f2937;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------------- Spreadsheet Viewport ---------------- */
+.sheet-viewport {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.col-header-row {
+  display: grid;
+  grid-template-columns: 36px repeat(12, 1fr);
+  background: var(--excel-header-bg);
+  border-bottom: 1px solid #c6c6c6;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.corner-cell, .col-hdr {
+  border-right: 1px solid var(--excel-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #555;
+  font-weight: 600;
+}
+
+.sheet-body-wrap {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+  background: #ffffff;
+}
+
+.sheet-view {
+  display: none;
+  min-width: 920px;
+}
+
+.sheet-view.active {
+  display: block;
+}
+
+/* ---------------- Excel Grid Table ---------------- */
+.excel-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.excel-grid td, .excel-grid th {
+  border: 1px solid var(--excel-border);
+  padding: 6px 8px;
+  vertical-align: middle;
+  font-size: 12.5px;
+}
+
+.row-hdr {
+  width: 36px;
+  background: var(--excel-header-bg);
+  color: #666;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px !important;
+}
+
+.cell-title-banner {
+  background: var(--excel-green-light);
+  color: var(--excel-green-dark);
+  padding: 9px 12px !important;
+  font-size: 13.5px;
+}
+
+.cell-header {
+  background: #edf2f0;
+  color: #1f3b2c;
+  font-weight: 700;
+  text-align: left;
+  font-size: 12px;
+}
+
+.cell-label {
+  background: #fafafa;
+  font-weight: 600;
+  color: #333;
+}
+
+.cell-muted {
+  color: var(--excel-muted);
+  font-size: 12px;
+}
+
+.cell-code {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--excel-green-dark);
+  background: #f9fdfb;
+  text-align: center;
+}
+
+.cell-seat {
+  font-family: var(--font-ui);
+  color: #333;
+}
+
+.cell-seat.filled {
+  background: #f3faf5;
+  font-weight: 600;
+}
+
+.cell-spacer {
+  height: 16px;
+  background: #fcfcfc;
+}
+
+.cell-good {
+  background: var(--cell-good-bg) !important;
+  color: var(--cell-good-fg) !important;
+}
+
+.cell-bad {
+  background: var(--cell-bad-bg) !important;
+  color: var(--cell-bad-fg) !important;
+}
+
+.cell-warn {
+  background: var(--cell-warn-bg) !important;
+  color: var(--cell-warn-fg) !important;
+}
+
+.cell-info {
+  background: var(--cell-info-bg) !important;
+  color: var(--cell-info-fg) !important;
+}
+
+.cell-input-wrap {
+  padding: 2px 4px !important;
+}
+
+.excel-input {
+  width: 100%;
+  height: 28px;
+  border: 1px solid #c6c6c6;
+  padding: 0 8px;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  outline: none;
+  background: #fff;
+}
+
+.excel-input:focus {
+  border: 2px solid var(--excel-green);
+}
+
+.upper-input {
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  letter-spacing: 1px;
+}
+
+.excel-select {
+  height: 30px;
+  border: 1px solid #bdbdbd;
+  padding: 0 8px;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  background: #fff;
+  border-radius: 2px;
+}
+
+.cell-action-inline {
+  display: table-cell;
+}
+
+.radio-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 16px;
+  cursor: pointer;
+}
+
+.hint-text {
+  margin-left: 8px;
+  font-size: 11.5px;
+  color: var(--excel-muted);
+}
+
+/* ---------------- Excel Buttons ---------------- */
+.excel-btn {
+  background: #ffffff;
+  border: 1px solid #b8b8b8;
+  color: #222;
+  padding: 5px 12px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.excel-btn:hover:not(:disabled) {
+  background: #eef4f0;
+  border-color: var(--excel-green);
+}
+
+.excel-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.excel-btn-green {
+  background: var(--excel-green);
+  color: #fff;
+  border-color: var(--excel-green-dark);
+}
+
+.excel-btn-green:hover:not(:disabled) {
+  background: var(--excel-green-dark);
+  color: #fff;
+}
+
+.excel-btn-accent {
+  background: #1d4e89;
+  color: #fff;
+  border-color: #143863;
+}
+
+.excel-btn-accent:hover:not(:disabled) {
+  background: #143863;
+  color: #fff;
+}
+
+.excel-btn-danger {
+  background: #c62828;
+  color: #fff;
+  border-color: #8e0000;
+}
+
+.excel-btn-danger:hover:not(:disabled) {
+  background: #9f1c1c;
+  color: #fff;
+}
+
+/* ---------------- Game Rows & Pulse Highlights ---------------- */
+.player-row, .dealer-row {
+  transition: background-color 0.2s ease;
+}
+
+.player-row.is-me {
+  background: #fafdfb;
+}
+
+.player-row.active-turn, .dealer-row.active-turn {
+  background: #f2fbf5;
+  outline: 2px solid var(--excel-green);
+  outline-offset: -2px;
+  animation: excelPulse 1.4s infinite;
+}
+
+.player-row.is-doubted {
+  background: #fff9e6;
+  outline: 2px solid #d97706;
+  outline-offset: -2px;
+  animation: doubtPulse 1s infinite;
+}
+
+@keyframes excelPulse {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(33, 115, 70, 0.35); }
+  50% { box-shadow: inset 0 0 0 3px rgba(33, 115, 70, 0.75); }
+}
+
+@keyframes doubtPulse {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.45); }
+  50% { box-shadow: inset 0 0 0 3px rgba(198, 40, 40, 0.8); }
+}
+
+.cell-player-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seat-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: #e5e7eb;
+  color: #374151;
+  margin-right: 4px;
+}
+
+.seat-tag.me-tag {
+  background: var(--excel-green);
+  color: #fff;
+}
+
+.seat-tag.ai-tag {
+  background: #ddebf7;
+  color: #1d4e89;
+}
+
+.seat-tag.dealer-tag {
+  background: #374151;
+  color: #fff;
+}
+
+.cell-num {
+  font-family: var(--font-mono);
+  text-align: right;
+  font-weight: 600;
+}
+
+.cell-status {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cell-decl {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1f3b2c;
+}
+
+.delta-pos {
+  color: var(--cell-good-fg);
+  font-size: 11px;
+  margin-left: 4px;
+}
+
+.delta-neg {
+  color: var(--cell-bad-fg);
+  font-size: 11px;
+  margin-left: 4px;
+}
+
+/* ---------------- Spreadsheet-Styled Cards ---------------- */
+.cell-cards {
+  min-height: 54px;
+  padding: 5px 8px !important;
+}
+
+.card-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.card-chip {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 46px;
+  padding: 2px 6px;
+  border: 1px solid #b5b5b5;
+  border-radius: 3px;
+  background: #ffffff;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 1px 1px rgba(0,0,0,0.06);
+  animation: cardDealIn 0.22s ease-out;
+}
+
+@keyframes cardDealIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card-chip.red {
+  color: #c62828;
+}
+
+.card-chip.black {
+  color: #1f2937;
+}
+
+.card-chip.hidden-card {
+  background: repeating-linear-gradient(
+    45deg,
+    #e8ecea,
+    #e8ecea 4px,
+    #dce4e0 4px,
+    #dce4e0 8px
+  );
+  color: #4b5563;
+  border-color: #9ca3af;
+}
+
+.card-chip.my-hidden-card {
+  background: #fffbeb;
+  border: 1.5px dashed #d97706;
+}
+
+.card-chip .card-sub {
+  font-size: 9px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  color: #b45309;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.card-chip.clickable {
+  cursor: pointer;
+}
+
+.card-chip.clickable:hover {
+  border-color: var(--excel-green);
+  background: #f3faf5;
+}
+
+.card-chip.is-held {
+  border: 2px solid var(--excel-green);
+  background: var(--cell-good-bg);
+}
+
+.card-chip.is-hide-selected {
+  border: 2px solid #c62828;
+  background: var(--cell-bad-bg);
+}
+
+.card-badge-top {
+  position: absolute;
+  top: -7px;
+  font-size: 9px;
+  padding: 0 4px;
+  border-radius: 2px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.card-badge-top.hold {
+  background: var(--excel-green);
+  color: #fff;
+}
+
+.card-badge-top.hide {
+  background: #c62828;
+  color: #fff;
+}
+
+/* ---------------- Doubt Banner ---------------- */
+.doubt-banner {
+  background: var(--cell-warn-bg);
+  border-bottom: 2px solid #d97706;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  animation: doubtPulse 1.1s infinite;
+}
+
+.doubt-banner.hidden {
+  display: none;
+}
+
+.doubt-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.doubt-badge {
+  background: #c62828;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.doubt-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #7c2d12;
+  background: rgba(255,255,255,0.65);
+  padding: 2px 7px;
+  border-radius: 2px;
+  border: 1px solid #f59e0b;
+}
+
+.doubt-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timer-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timer-bar-track {
+  width: 110px;
+  height: 10px;
+  background: #fde68a;
+  border: 1px solid #d97706;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.timer-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: #c62828;
+  transition: width 0.1s linear;
+}
+
+.timer-text {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  color: #991b1b;
+  min-width: 36px;
+}
+
+/* ---------------- Video Poker 9/6 Paytable ---------------- */
+.paytable-bar {
+  background: #f8faf9;
+  border-bottom: 1px solid var(--excel-border);
+  padding: 6px 10px;
+}
+
+.paytable-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--excel-green-dark);
+  margin-bottom: 4px;
+}
+
+.paytable-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.pt-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #d4d4d4;
+  padding: 3px 7px;
+  font-size: 11.5px;
+}
+
+.pt-item strong {
+  font-family: var(--font-mono);
+  color: var(--excel-green-dark);
+}
+
+.pt-item.highlight {
+  background: var(--cell-good-bg);
+  border-color: var(--excel-green);
+  font-weight: 700;
+}
+
+/* ---------------- Action Row & Log ---------------- */
+.action-row td {
+  background: #f9fafb;
+  padding: 8px 10px !important;
+}
+
+.cell-actions {
+  display: table-cell;
+}
+
+.vp-step-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vp-step-controls.hidden {
+  display: none;
+}
+
+.rank-pill {
+  background: var(--cell-info-bg);
+  color: var(--cell-info-fg);
+  padding: 4px 8px;
+  border: 1px solid #9ec5e8;
+  border-radius: 2px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.action-tip {
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--excel-muted);
+}
+
+.cell-log-container {
+  padding: 0 !important;
+}
+
+.log-list {
+  max-height: 155px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  background: #ffffff;
+}
+
+.log-entry {
+  padding: 4px 10px;
+  border-bottom: 1px solid #efefef;
+  display: flex;
+  gap: 8px;
+}
+
+.log-entry.good { background: #f4fbf6; color: #166534; }
+.log-entry.bad { background: #fef5f2; color: #991b1b; }
+.log-entry.warn { background: #fffbeb; color: #92400e; }
+
+.log-time {
+  color: #888;
+  flex-shrink: 0;
+}
+
+/* ---------------- Bottom Sheet Tabs & Status Bar ---------------- */
+.excel-footer {
+  flex-shrink: 0;
+  border-top: 1px solid #c6c6c6;
+  background: var(--excel-bg);
+}
+
+.sheet-tabs-bar {
+  height: 28px;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 8px;
+  gap: 2px;
+  background: #e9e9e9;
+}
+
+.sheet-nav-arrows {
+  font-size: 10px;
+  color: #666;
+  padding: 0 8px 6px 2px;
+  letter-spacing: 4px;
+}
+
+.sheet-tab {
+  background: #e1e1e1;
+  border: 1px solid #c8c8c8;
+  border-bottom: none;
+  padding: 4px 14px;
+  font-size: 12px;
+  color: #444;
+  cursor: pointer;
+  border-radius: 2px 2px 0 0;
+}
+
+.sheet-tab.active {
+  background: #ffffff;
+  color: var(--excel-green);
+  font-weight: 700;
+  border-top: 2px solid var(--excel-green);
+}
+
+.sheet-add {
+  padding: 2px 8px 5px;
+  color: #555;
+  font-weight: 700;
+}
+
+.excel-statusbar {
+  height: 22px;
+  background: var(--excel-green);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+.status-left, .status-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-sep {
+  opacity: 0.45;
+}
+
+/* ---------------- Modal ---------------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-window {
+  width: min(620px, 92vw);
+  background: #fff;
+  border: 1px solid var(--excel-green);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+}
+
+.modal-header {
+  background: var(--excel-green);
+  color: #fff;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.modal-body {
+  padding: 14px 18px;
+  line-height: 1.65;
+  font-size: 13px;
+}
+
+.modal-body h4 {
+  color: var(--excel-green-dark);
+  margin: 10px 0 4px;
+}
+
+.modal-body h4:first-child {
+  margin-top: 0;
+}
+
+.modal-body ul {
+  padding-left: 18px;
+}
+
+.modal-body code {
+  background: #f3f4f6;
+  padding: 1px 4px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* =========================================================
+   Auth Bar, 15s Turn Timer, and Excel "업무 메모" Chat Pane
+   ========================================================= */
+
+.workspace-split {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-split > .sheet-viewport {
+  flex: 1;
+  min-width: 0;
+}
+
+.cell-auth-inline {
+  padding: 5px 8px !important;
+  background: #fbfdfb;
+}
+
+.auth-inline-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.auth-inline-row.hidden {
+  display: none;
+}
+
+.auth-input {
+  width: 145px;
+  height: 26px;
+  font-size: 12px;
+}
+
+.auth-pill {
+  background: var(--cell-good-bg);
+  color: var(--cell-good-fg);
+  border: 1px solid #b7dfc0;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.auth-chips-pill {
+  background: var(--cell-info-bg);
+  color: var(--cell-info-fg);
+  border: 1px solid #9ec5e8;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.auth-msg {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--excel-muted);
+}
+
+.auth-msg.err {
+  color: var(--cell-bad-fg);
+  font-weight: 600;
+}
+
+.auth-msg.ok {
+  color: var(--cell-good-fg);
+  font-weight: 600;
+}
+
+/* 15-Second Turn Countdown Pill */
+.turn-timer-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--cell-info-bg);
+  color: var(--cell-info-fg);
+  border: 1px solid #9ec5e8;
+}
+
+.turn-timer-pill.urgent {
+  background: var(--cell-bad-bg);
+  color: var(--cell-bad-fg);
+  border-color: #f08a7e;
+  animation: doubtPulse 0.8s infinite;
+}
+
+.turn-timer-pill.hidden {
+  display: none;
+}
+
+/* Excel Comments / Memo Side Pane */
+.chat-pane {
+  width: 260px;
+  flex-shrink: 0;
+  background: #fafafa;
+  border-left: 1px solid var(--excel-border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.chat-pane.hidden {
+  display: none;
+}
+
+.chat-pane-header {
+  height: 32px;
+  background: #edf2f0;
+  border-bottom: 1px solid var(--excel-border);
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.chat-pane-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #1f3b2c;
+}
+
+.chat-mode-badge {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: #fff;
+  border: 1px solid #c6d6cd;
+  color: var(--excel-green-dark);
+  font-weight: 600;
+}
+
+.chat-close-btn {
+  background: transparent;
+  border: none;
+  color: #666;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 4px;
+}
+
+.chat-close-btn:hover {
+  color: #111;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #ffffff;
+}
+
+.chat-empty {
+  color: #888;
+  font-size: 11.5px;
+  text-align: center;
+  padding: 20px 8px;
+}
+
+.chat-card {
+  background: #fcfcfc;
+  border: 1px solid #e2e2e2;
+  border-left: 3px solid var(--excel-green);
+  padding: 6px 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.chat-card.is-mine {
+  background: #f3faf5;
+  border-left-color: #1d4e89;
+}
+
+.chat-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  color: #666;
+  margin-bottom: 2px;
+}
+
+.chat-card-sender {
+  font-weight: 700;
+  color: #222;
+}
+
+.chat-input-bar {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-top: 1px solid var(--excel-border);
+  background: #f3f2f1;
+  flex-shrink: 0;
+}
+
+.chat-input {
+  flex: 1;
+  height: 28px;
+  font-size: 12px;
+}
+
+/* =========================================================
+   Emergency Loan Button & Debt / Net Worth Pills
+   ========================================================= */
+.rib-btn-loan:not(:disabled) {
+  background: #fff2cc;
+  border-color: #d97706;
+  color: #92400e;
+  font-weight: 700;
+  animation: doubtPulse 1.2s infinite;
+}
+
+.rib-btn-loan:hover:not(:disabled) {
+  background: #fde68a;
+  border-color: #b45309;
+}
+
+.summary-mini strong.text-debt {
+  color: var(--cell-bad-fg);
+}
+
+.summary-mini strong.text-net-neg {
+  color: var(--cell-bad-fg);
+}
+
+.auth-debt-pill {
+  background: var(--cell-bad-bg);
+  color: var(--cell-bad-fg);
+  border: 1px solid #f0b2a8;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.auth-net-pill {
+  background: #edf2f0;
+  color: #1f3b2c;
+  border: 1px solid #b9d3c4;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.auth-net-pill.neg {
+  background: var(--cell-bad-bg);
+  color: var(--cell-bad-fg);
+  border-color: #f0b2a8;
+}
+
+/* =========================================================
+   Daily Check-in, Loan Limits & Public Seat Debt Display
+   ========================================================= */
+.rib-btn-checkin:not(:disabled),
+.excel-btn-checkin-sm:not(:disabled) {
+  background: #e2efda;
+  border-color: var(--excel-green);
+  color: var(--excel-green-dark);
+  font-weight: 700;
+}
+
+.rib-btn-checkin:hover:not(:disabled),
+.excel-btn-checkin-sm:hover:not(:disabled) {
+  background: #cde5bf;
+}
+
+.excel-btn-loan-sm:not(:disabled) {
+  background: #fff2cc;
+  border-color: #d97706;
+  color: #92400e;
+  font-weight: 700;
+}
+
+.summary-mini-wide {
+  min-width: 132px;
+}
+
+.summary-mini strong.text-limit {
+  font-size: 11.5px;
+  color: #374151;
+}
+
+.summary-mini strong.text-limit-over {
+  font-size: 11px;
+  color: var(--cell-bad-fg);
+}
+
+.auth-limit-pill {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.auth-limit-pill.over {
+  background: var(--cell-bad-bg);
+  color: var(--cell-bad-fg);
+  border-color: #f0b2a8;
+}
+
+.seat-finance-sub {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #666;
+  margin-top: 2px;
+}
+
+.seat-finance-sub .debt-tag {
+  color: var(--cell-bad-fg);
+  font-weight: 700;
+}
+
+/* =========================================================
+   Round Progress Badge, Room Options & Final Settlement Modal
+   ========================================================= */
+.formula-round-badge {
+  flex-shrink: 0;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-left: 1px solid var(--excel-border);
+  background: var(--excel-green-light);
+  color: var(--excel-green-dark);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.formula-round-badge.hidden {
+  display: none;
+}
+
+.room-options-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.opt-sep {
+  color: #bbb;
+}
+
+.excel-select-sm {
+  height: 26px;
+  font-size: 12px;
+  padding: 0 6px;
+}
+
+.summary-modal-window {
+  width: min(700px, 95vw);
+}
+
+.summary-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 꼴찌 박제 배너 (엑셀 조건부 서식 스타일: 연분홍 배경 + 빨간 테두리) */
+.worst-banner {
+  background: #fde8e8;
+  border: 2px solid #c62828;
+  border-radius: 2px;
+  padding: 10px 14px;
+  color: #7f1d1d;
+}
+
+.worst-banner-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+
+.worst-tag {
+  background: #c62828;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 2px;
+}
+
+.worst-banner-top strong {
+  font-size: 14.5px;
+  color: #991b1b;
+}
+
+.worst-stats {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: #b42318;
+  background: rgba(255, 255, 255, 0.72);
+  padding: 2px 7px;
+  border: 1px solid #f0b2a8;
+  border-radius: 2px;
+}
+
+.worst-drip {
+  font-size: 12.5px;
+  font-style: italic;
+  color: #7f1d1d;
+  padding-top: 3px;
+  border-top: 1px dashed #e5989b;
+}
+
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.summary-table td, .summary-table th {
+  padding: 7px 8px;
+  font-size: 12.5px;
+}
+
+.sum-col-rank { width: 56px; text-align: center !important; }
+.sum-col-num { width: 110px; text-align: right !important; }
+.sum-col-sm { width: 78px; text-align: center !important; }
+
+.summary-row-first {
+  background: #e2efda;
+  font-weight: 700;
+}
+
+.summary-row-last {
+  background: #fce4d6;
+}
+
+.title-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 2px;
+  margin-right: 4px;
+  background: #edf2f0;
+  color: #1f3b2c;
+  border: 1px solid #b9d3c4;
+}
+
+.title-badge.mvp {
+  background: #e2efda;
+  color: #1e6b34;
+  border-color: #217346;
+}
+
+.title-badge.ace {
+  background: #ddebf7;
+  color: #1d4e89;
+  border-color: #9ec5e8;
+}
+
+.title-badge.bluff {
+  background: #fff2cc;
+  color: #8a5a00;
+  border-color: #e6c25b;
+}
+
+.title-badge.worst {
+  background: #fde8e8;
+  color: #b42318;
+  border-color: #c62828;
+}
+
+.summary-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--excel-border);
+}
+
+.rematch-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rematch-controls.hidden,
+.hint-text.hidden {
+  display: none;
+}
